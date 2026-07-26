@@ -1,4 +1,4 @@
-import { Agent, run } from "@openai/agents";
+import { Agent, OpenAIProvider, run } from "@openai/agents";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -19,9 +19,14 @@ const evaluationSchema = z
   })
   .strict();
 
+const xAIProvider = new OpenAIProvider({
+  apiKey: process.env.OPENAI_API_KEY,
+  baseURL: "https://api.x.ai/v1",
+});
+
 const judge = new Agent({
   name: "Judge",
-  model: "gpt-4.1-mini",
+  model: "grok-4.5",
   instructions: `You are a meticulous senior code reviewer. Analyze the supplied code for:
 - hallucinated, nonexistent, or incorrectly used APIs and libraries;
 - syntax and type errors;
@@ -55,7 +60,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await run(judge, `Review this code:\n\n${parsedRequest.data.code}`);
+    const result = await run(judge, `Review this code:\n\n${parsedRequest.data.code}`, { modelProvider: xAIProvider });
     const evaluation = result.finalOutput;
 
     if (!evaluation) {

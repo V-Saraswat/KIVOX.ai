@@ -1,4 +1,4 @@
-import { Agent, run } from "@openai/agents";
+import { Agent, OpenAIProvider, run } from "@openai/agents";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -8,14 +8,19 @@ const requestSchema = z.object({
   prompt: z.string().trim().min(1, "A prompt is required.").max(20_000, "Prompt must be 20,000 characters or fewer."),
 });
 
-// Prices for gpt-4.1-mini, expressed as dollars per token.
+// Prices for grok-4.5, expressed as dollars per token.
 // Update these constants if the selected model or published rates change.
 const INPUT_TOKEN_RATE = 0.4 / 1_000_000;
 const OUTPUT_TOKEN_RATE = 1.6 / 1_000_000;
 
+const xAIProvider = new OpenAIProvider({
+  apiKey: process.env.OPENAI_API_KEY,
+  baseURL: "https://api.x.ai/v1",
+});
+
 const codeGenerator = new Agent({
   name: "Code Generator",
-  model: "gpt-4.1-mini",
+  model: "grok-4.5",
   instructions: `You are an expert software engineer. Generate clean, production-quality code from the user's request.
 Return only the requested code: no markdown fences, no explanation, and no preamble.
 Prefer clear types, secure defaults, and idiomatic framework conventions.`,
@@ -41,7 +46,7 @@ export async function POST(request: Request) {
     }
 
     const startedAt = performance.now();
-    const result = await run(codeGenerator, parsedRequest.data.prompt);
+    const result = await run(codeGenerator, parsedRequest.data.prompt, { modelProvider: xAIProvider });
     const latencyMs = Math.round(performance.now() - startedAt);
 
     const code = typeof result.finalOutput === "string" ? result.finalOutput : "";
