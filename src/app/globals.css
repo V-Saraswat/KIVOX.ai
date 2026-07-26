@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  --background: #05050b;
+  --foreground: #f4f4f5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes background-gradient-cycle {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes rgb-border {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes feature-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes editor-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes kivox-gradient-shift {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+.kivox-title {
+  background: linear-gradient(90deg, white, black, green, blue, white);
+  background-size: 300% 300%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.16));
+  animation: kivox-gradient-shift 8s ease-in-out infinite alternate;
+}
+
+.canvas-gradient {
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(89, 30, 104, 0.18), transparent 31%),
+    radial-gradient(circle at 90% 10%, rgba(7, 73, 103, 0.18), transparent 29%),
+    radial-gradient(circle at 55% 100%, rgba(96, 22, 36, 0.16), transparent 35%),
+    linear-gradient(120deg, #05050b, #0b0714, #050b12, #0d0710, #05050b);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 400% 400%;
+  animation: background-gradient-cycle 22s ease-in-out infinite;
+}
+
+.rgb-border {
+  background: linear-gradient(110deg, #3a0913, #5b1b67, #172b65, #0b5451, #3a0913);
+  background-size: 300% 300%;
+  box-shadow: 0 0 22px rgba(78, 37, 106, 0.16), inset 0 0 12px rgba(14, 147, 158, 0.08);
+  animation: rgb-border 8s linear infinite;
+}
+
+.pop-hover {
+  transition: all 300ms ease;
+}
+
+.pop-hover:hover {
+  transform: translateY(-0.25rem) scale(1.05);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+}
+
+.feature-enter { animation: feature-enter 420ms ease-out; }
+
+.editor-shimmer {
+  overflow: hidden;
+  background: linear-gradient(105deg, transparent 35%, rgba(103, 232, 249, 0.08) 45%, rgba(196, 181, 253, 0.2) 50%, rgba(103, 232, 249, 0.08) 55%, transparent 65%);
+  background-size: 200% 100%;
+  animation: editor-shimmer 1.35s ease-in-out infinite;
+}
