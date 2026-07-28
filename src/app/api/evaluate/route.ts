@@ -21,7 +21,7 @@ const evaluationSchema = z
 
 const googleProvider = new OpenAIProvider({
   apiKey: process.env.GOOGLE_API_KEY as string,
-  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai",
+  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
 });
 
 const runner = new Runner({ modelProvider: googleProvider });
