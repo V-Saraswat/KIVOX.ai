@@ -1,4 +1,4 @@
-import { Agent, OpenAIProvider, run } from "@openai/agents";
+import { Agent, OpenAIProvider, Runner } from "@openai/agents";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -19,14 +19,16 @@ const evaluationSchema = z
   })
   .strict();
 
-const xAIProvider = new OpenAIProvider({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: "https://api.x.ai/v1",
+const googleProvider = new OpenAIProvider({
+  apiKey: process.env.GOOGLE_API_KEY as string,
+  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
 });
+
+const runner = new Runner({ modelProvider: googleProvider });
 
 const judge = new Agent({
   name: "Judge",
-  model: "grok-4.5",
+  model: "gemini-1.5-pro",
   instructions: `You are a meticulous senior code reviewer. Analyze the supplied code for:
 - hallucinated, nonexistent, or incorrectly used APIs and libraries;
 - syntax and type errors;
@@ -37,9 +39,9 @@ Return a grounded evaluation only. Set hallucination_detected to true only when 
 });
 
 export async function POST(request: Request) {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.GOOGLE_API_KEY) {
     return NextResponse.json(
-      { error: "The server is missing its OPENAI_API_KEY configuration." },
+      { error: "The server is missing its GOOGLE_API_KEY configuration." },
       { status: 500 },
     );
   }
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await run(judge, `Review this code:\n\n${parsedRequest.data.code}`, { modelProvider: xAIProvider });
+    const result = await runner.run(judge, `Review this code:\n\n${parsedRequest.data.code}`);
     const evaluation = result.finalOutput;
 
     if (!evaluation) {

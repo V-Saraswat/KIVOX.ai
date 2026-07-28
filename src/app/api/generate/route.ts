@@ -1,4 +1,4 @@
-import { Agent, OpenAIProvider, run } from "@openai/agents";
+import { Agent, OpenAIProvider, Runner } from "@openai/agents";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -13,23 +13,25 @@ const requestSchema = z.object({
 const INPUT_TOKEN_RATE = 0.4 / 1_000_000;
 const OUTPUT_TOKEN_RATE = 1.6 / 1_000_000;
 
-const xAIProvider = new OpenAIProvider({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: "https://api.x.ai/v1",
+const googleProvider = new OpenAIProvider({
+  apiKey: process.env.GOOGLE_API_KEY as string,
+  baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
 });
+
+const runner = new Runner({ modelProvider: googleProvider });
 
 const codeGenerator = new Agent({
   name: "Code Generator",
-  model: "grok-4.5",
+  model: "gemini-1.5-pro",
   instructions: `You are an expert software engineer. Generate clean, production-quality code from the user's request.
 Return only the requested code: no markdown fences, no explanation, and no preamble.
 Prefer clear types, secure defaults, and idiomatic framework conventions.`,
 });
 
 export async function POST(request: Request) {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.GOOGLE_API_KEY) {
     return NextResponse.json(
-      { error: "The server is missing its OPENAI_API_KEY configuration." },
+      { error: "The server is missing its GOOGLE_API_KEY configuration." },
       { status: 500 },
     );
   }
@@ -46,7 +48,7 @@ export async function POST(request: Request) {
     }
 
     const startedAt = performance.now();
-    const result = await run(codeGenerator, parsedRequest.data.prompt, { modelProvider: xAIProvider });
+    const result = await runner.run(codeGenerator, parsedRequest.data.prompt);
     const latencyMs = Math.round(performance.now() - startedAt);
 
     const code = typeof result.finalOutput === "string" ? result.finalOutput : "";
